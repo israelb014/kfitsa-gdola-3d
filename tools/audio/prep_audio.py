@@ -46,6 +46,7 @@ SOURCES = {
     "m_apple": ("Apple Cider", "Zane Little Music", "https://opengameart.org/content/apple-cider", "oga-music-apple-cider"),
     "m_starfish": ("Starfishario", "iamoneabe", "https://opengameart.org/content/starfishario", "oga-music-starfishario"),
     "m_sunflower": ("Sunflower Valley", "isaiah658", "https://opengameart.org/content/sunflower-valley", "oga-music-sunflower-valley"),
+    "m_synesthesia": ("Synesthesia", "Zane Little Music", "https://opengameart.org/content/synesthesia", "oga-music-synesthesia"),
     "m_pursuit": ("Determined Pursuit (epic orchestra loop)", "Emma_MA", "https://opengameart.org/content/determined-pursuit-epic-orchestra-loop", "oga-music-determined-pursuit"),
     "j_racing": ("Racing Game Finish & Jingle", "MintoDog", "https://opengameart.org/content/racing-game-finish-jingle", "oga-jingle-racing-finish/x/ogg_Racing Game Finish & Jingle"),
     "j_cozy": ("Cozy Puzzle Jingle & Result", "MintoDog", "https://opengameart.org/content/cozy-puzzle-jingle-result", "oga-jingle-cozy-puzzle/x/ogg_Cozy Puzzle Jingle & Result"),
@@ -696,6 +697,12 @@ def _():
        "30 ms cross-fade of the repeat into the loop head; first bar and the final ~40 s/ending are dropped. -16 LUFS, limiter at -2 dBFS")
 def _():
     return music_loop_from_repeat(msrc("m_sunflower", "Sunflower-Valley-isaiah658.ogg"), 3.35, 4402944)
+
+
+@music("magic", [("m_synesthesia", "synesthesia.wav")],
+       "The composer's loopable version, used whole (155.5 s); wrap-point micro-smoothing (3 ms), loudness-normalised to -16 LUFS, limiter at -2 dBFS. Plays during the magic-flower moment")
+def _():
+    return smooth_wrap(msrc("m_synesthesia", "synesthesia.wav"))
 
 
 @music("boss", [("m_pursuit", "determined_pursuit_loop.wav")],

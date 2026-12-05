@@ -21,12 +21,13 @@ namespace Kfitsa3D
         // Per-frame state read by gameplay
         public Vector2 Move { get; private set; }
         public Vector2 Look { get; private set; }          // degrees this frame (already sensitivity-scaled)
-        public bool JumpDown, JumpHeld, ActionDown, CrouchDown, CrouchHeld, CamResetDown, PauseDown;
+        public bool JumpDown, JumpHeld, ActionDown, ActionHeld, CrouchDown, CrouchHeld, CamResetDown, PauseDown;
+        public bool TouchDriven => Kind == DeviceKind.Touch;
         public bool AnyGameplayDown => JumpDown || ActionDown || CrouchDown;
 
         // Touch overlay feeds these each frame
         [NonSerialized] public Vector2 touchMove, touchLook;
-        [NonSerialized] public bool touchJump, touchJumpHeld, touchAction, touchCrouch, touchCrouchHeld, touchCam, touchPause;
+        [NonSerialized] public bool touchJump, touchJumpHeld, touchAction, touchActionHeld, touchCrouch, touchCrouchHeld, touchCam, touchPause;
         public float LastTouchTime { get; private set; } = -99f;
 
         InputAction move, look, lookMouse, jump, action, crouch, camReset, pause;
@@ -51,13 +52,15 @@ namespace Kfitsa3D
             lookMouse = Map.AddAction("LookMouse", InputActionType.Value, expectedControlLayout: "Vector2");
             lookMouse.AddBinding("<Mouse>/delta");
             jump = Map.AddAction("Jump", InputActionType.Button);
-            jump.AddBinding("<Gamepad>/buttonSouth"); jump.AddBinding("<Keyboard>/space");
+            jump.AddBinding("<Gamepad>/buttonSouth"); jump.AddBinding("<Gamepad>/buttonEast"); jump.AddBinding("<Keyboard>/space"); jump.AddBinding("<Keyboard>/z");
             action = Map.AddAction("Action", InputActionType.Button);
-            action.AddBinding("<Gamepad>/buttonWest"); action.AddBinding("<Keyboard>/e"); action.AddBinding("<Mouse>/leftButton");
+            // action = run while held (side-scroller): □/X or △/Y, Shift, X, E, left mouse
+            action.AddBinding("<Gamepad>/buttonWest"); action.AddBinding("<Gamepad>/buttonNorth"); action.AddBinding("<Keyboard>/leftShift"); action.AddBinding("<Keyboard>/rightShift");
+            action.AddBinding("<Keyboard>/x"); action.AddBinding("<Keyboard>/e"); action.AddBinding("<Mouse>/leftButton");
             crouch = Map.AddAction("Crouch", InputActionType.Button);
             crouch.AddBinding("<Gamepad>/rightTrigger").WithInteraction("press(pressPoint=0.4)");
             crouch.AddBinding("<Gamepad>/leftTrigger").WithInteraction("press(pressPoint=0.4)");
-            crouch.AddBinding("<Keyboard>/leftShift"); crouch.AddBinding("<Keyboard>/c"); crouch.AddBinding("<Mouse>/rightButton");
+            crouch.AddBinding("<Keyboard>/c"); crouch.AddBinding("<Mouse>/rightButton");
             camReset = Map.AddAction("CamReset", InputActionType.Button);
             camReset.AddBinding("<Gamepad>/leftShoulder"); camReset.AddBinding("<Gamepad>/rightStickPress");
             camReset.AddBinding("<Mouse>/middleButton"); camReset.AddBinding("<Keyboard>/q");
@@ -119,6 +122,7 @@ namespace Kfitsa3D
         {
             if (k == Kind) return;
             Kind = k; DeviceChanged?.Invoke(k);
+            Debug.Log($"INPUT device={k} pads=[{string.Join(", ", System.Linq.Enumerable.Select(Gamepad.all, g => g.name + ":" + KindOf(g)))}]");
         }
 
         public void NoteTouch()
@@ -153,6 +157,7 @@ namespace Kfitsa3D
             JumpDown = jump.WasPressedThisFrame() || touchJump;
             JumpHeld = jump.IsPressed() || touchJumpHeld;
             ActionDown = action.WasPressedThisFrame() || touchAction;
+            ActionHeld = action.IsPressed() || touchAction || touchActionHeld;
             CrouchDown = crouch.WasPressedThisFrame() || touchCrouch;
             CrouchHeld = crouch.IsPressed() || touchCrouchHeld;
             CamResetDown = camReset.WasPressedThisFrame() || touchCam;

@@ -55,7 +55,7 @@ namespace Kfitsa3D
             UIB.Place(t3.gameObject, new Vector2(.72f, .66f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(400, 150)); UIB.Outline(t3, .2f); UIB.Shadow(t3);
             t3.gameObject.AddComponent<Wobble>();
             var col = Column(main.transform, new Vector2(.72f, .33f), new Vector2(560, 470));
-            continueBtn = UIB.Button(col, "המשך", () => { Close(main); Game.Load(Game.Save.scene, Game.Save.checkpoint); });
+            continueBtn = UIB.Button(col, "המשך", () => { Close(main); Game.Load(Game.MapScene); });
             var ng = UIB.Button(col, "משחק חדש", NewGame);
             UIB.Button(col, "הגדרות", () => Open(settings));
 #if !UNITY_WEBGL
@@ -68,7 +68,7 @@ namespace Kfitsa3D
 
         void NewGame()
         {
-            void Start() { Game.Save.ResetProgress(); Game.Save.started = true; Game.Save.Write(); Close(main); Game.Load(Game.HubScene); }
+            void Start() { Game.Save.ResetProgress(); Game.Save.started = true; Game.Save.Write(); Close(main); Game.Load(Game.MapScene); }
             if (Game.Save.started && (Game.Save.stars.Count > 0 || Game.Save.coins > 0)) Confirm("להתחיל משחק חדש? ההתקדמות תימחק.", Start);
             else Start();
         }
@@ -81,8 +81,8 @@ namespace Kfitsa3D
             var col = Column(panel.transform, new Vector2(.5f, .43f), new Vector2(560, 520));
             firstPause = UIB.Button(col, "המשך לשחק", Resume);
             UIB.Button(col, "הגדרות", () => Open(settings));
-            UIB.Button(col, "חזרה לבסיס", () => { Resume(); Game.Load(Game.HubScene); });
-            UIB.Button(col, "תפריט ראשי", () => { Resume(); Game.Save.Write(); Game.Load(Game.MenuScene); });
+            UIB.Button(col, "חזרה למפה", () => { Resume(); if (Side.LevelRunner.I) Side.LevelRunner.I.Quit(); else Game.Load(Game.MapScene); });
+            UIB.Button(col, "מסך הפתיחה", () => { Resume(); if (Side.LevelRunner.I) Side.LevelRunner.I.SaveProgress(false); Game.Save.Write(); Game.Load(Game.MenuScene); });
         }
 
         void BuildSettings()
@@ -100,19 +100,15 @@ namespace Kfitsa3D
             var s = Game.Save.settings;
             // controls
             var cc = Column(tabControls.transform, new Vector2(.75f, .5f), new Vector2(640, 560), 16);
-            MenuSlider.Create(cc, "רגישות מצלמה", .3f, 2.5f, s.camSensitivity, v => { s.camSensitivity = v; });
-            MenuToggle.Create(cc, "היפוך מצלמה אופקי", s.invertX, v => s.invertX = v);
-            MenuToggle.Create(cc, "היפוך מצלמה אנכי", s.invertY, v => s.invertY = v);
+            MenuToggle.Create(cc, "אפקטים מופחתים (פחות רעידות)", s.juice == 1, v => s.juice = v ? 1 : 0);
             MenuToggle.Create(cc, "רטט", s.vibration, v => { s.vibration = v; if (v) Haptics.Medium(); });
             MenuToggle.Create(cc, "כפתורי מגע תמיד", s.touchAlways, v => s.touchAlways = v);
             var lay = UIB.Node(tabControls.transform, "Layout"); UIB.Place(lay, new Vector2(.27f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(640, 560));
             var lv = lay.AddComponent<VerticalLayoutGroup>(); lv.spacing = 6; lv.childControlHeight = lv.childControlWidth = true; lv.childForceExpandHeight = false;
             Row(lay.transform, "קפיצה (לחיצה ארוכה = גבוה יותר)", "jump");
-            Row(lay.transform, "פעולה: אגרוף / צלילה באוויר", "action");
+            Row(lay.transform, "ריצה (להחזיק)", "action");
             Row(lay.transform, "כריעה / הלמות קרקע באוויר", "crouch");
-            Row(lay.transform, "איפוס מצלמה מאחור", "camera");
-            Row(lay.transform, "תנועה", "move");
-            Row(lay.transform, "סיבוב מצלמה", "look");
+            Row(lay.transform, "תנועה (למעלה: כניסה בדלת)", "move");
             Row(lay.transform, "הפסקה", "pause");
             // sound
             var sc = Column(tabSound.transform, new Vector2(.5f, .55f), new Vector2(760, 300), 30);
@@ -192,8 +188,9 @@ namespace Kfitsa3D
             inMenuScene = menuScene;
             foreach (var s in stack.ToArray()) s.SetActive(false);
             stack.Clear();
-            if (menuScene) Open(main);
         }
+
+        public void OpenSettings() => Open(settings);
 
         void Open(GameObject screen)
         {
@@ -240,7 +237,7 @@ namespace Kfitsa3D
 
         void Update()
         {
-            var gi = GameInput.I; if (!gi) return;
+            var gi = GameInput.I; if (!gi || Game.AutoTest) return;
             if (!inMenuScene && stack.Count == 0 && gi.PauseDown && !Game.Busy && SceneManager.GetActiveScene().name != Game.MenuScene)
             { Game.SetPaused(true); Open(pause); return; }
             if (stack.Count > 0 && (gi.UICancel() || (gi.PauseDown && stack[stack.Count - 1] == pause))) Back();

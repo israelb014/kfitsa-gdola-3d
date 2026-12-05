@@ -26,3 +26,8 @@ mono_crash.*
 /Assets/StreamingAssets/aa/
 /Data/
 /.utmp/
+tools/audio/__pycache__/
+tools/simtest/bin/
+tools/simtest/obj/
+tools/blender/__pycache__/
+!tools/simtest/simtest.csproj

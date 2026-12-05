@@ -34,6 +34,7 @@ namespace Kfitsa3D
             AddButton("crouch", new Vector2(1, 0), new Vector2(-150, 410), 150, new Color(.95f, .55f, .25f, .8f), "כ");
             AddButton("camera", new Vector2(1, 0), new Vector2(-400, 330), 110, new Color(1, 1, 1, .45f), "");
             AddButton("pause", new Vector2(.5f, 1), new Vector2(0, -70), 100, new Color(1, 1, 1, .5f), "");
+            buttons[3].rt.gameObject.SetActive(false);   // side-scroller: no camera control
             buttons[3].img.sprite = UIB.Icon("circle"); var ci = UIB.Image(buttons[3].rt, "Icon", UIB.Icon("camera"), new Color(.16f, .19f, .27f, .9f)); ci.rectTransform.sizeDelta = new Vector2(64, 64);
             var pi = UIB.Image(buttons[4].rt, "Icon", UIB.Icon("pause"), new Color(.16f, .19f, .27f, .9f)); pi.rectTransform.sizeDelta = new Vector2(50, 50);
             EnhancedTouchSupport.Enable();
@@ -70,11 +71,11 @@ namespace Kfitsa3D
             if (ETouch.activeTouches.Count > 0 && gi) gi.NoteTouch();
             Visible = ShouldShow();
             group.alpha = Mathf.MoveTowards(group.alpha, Visible ? 1 : 0, Time.unscaledDeltaTime * 5);
-            if (!Visible) { stickFinger = lookFinger = -1; foreach (var b in buttons) b.finger = -1; if (gi && !Game.AutoTest) { gi.touchMove = Vector2.zero; gi.touchJumpHeld = gi.touchCrouchHeld = false; } return; }
+            if (!Visible) { stickFinger = lookFinger = -1; foreach (var b in buttons) b.finger = -1; if (gi && !Game.AutoTest) { gi.touchMove = Vector2.zero; gi.touchJumpHeld = gi.touchCrouchHeld = gi.touchActionHeld = false; } return; }
 
             var canvas = UIRoot.I.Canvas;
             float scale = canvas.scaleFactor;
-            Vector2 move = Vector2.zero; bool jumpHeld = false, crouchHeld = false;
+            Vector2 move = Vector2.zero; bool jumpHeld = false, crouchHeld = false, actionHeld = false;
             var seen = new HashSet<int>();
             foreach (var t in ETouch.activeTouches)
             {
@@ -86,15 +87,16 @@ namespace Kfitsa3D
                     Btn hit = null; float best = float.MaxValue;
                     foreach (var b in buttons)
                     {
+                        if (!b.rt.gameObject.activeSelf) continue;
                         Vector2 c = RectTransformUtility.WorldToScreenPoint(null, b.rt.position);
                         float r = b.rt.rect.width * .5f * scale * 1.25f, d = Vector2.Distance(pos, c);
                         if (d < r && d < best) { best = d; hit = b; }
                     }
                     if (hit != null) { hit.finger = id; hit.press = 1; Press(hit.id); }
                     else if (pos.x < Screen.width * .45f && stickFinger < 0) { stickFinger = id; stickOrigin = pos; }
-                    else if (lookFinger < 0) { lookFinger = id; lookLast = pos; }
+
                 }
-                foreach (var b in buttons) if (b.finger == id) { if (b.id == "jump") jumpHeld = true; if (b.id == "crouch") crouchHeld = true; }
+                foreach (var b in buttons) if (b.finger == id) { if (b.id == "jump") jumpHeld = true; if (b.id == "crouch") crouchHeld = true; if (b.id == "action") actionHeld = true; }
                 if (id == stickFinger)
                 {
                     Vector2 d = (pos - stickOrigin) / scale;
@@ -118,7 +120,7 @@ namespace Kfitsa3D
                 stickBase.anchoredPosition = Vector2.Lerp(stickBase.anchoredPosition, new Vector2(300, 280), Time.unscaledDeltaTime * 10);
                 stickBase.anchorMin = stickBase.anchorMax = Vector2.zero;
             }
-            if (gi) { gi.touchMove = move; gi.touchJumpHeld = jumpHeld; gi.touchCrouchHeld = crouchHeld; }
+            if (gi) { gi.touchMove = move; gi.touchJumpHeld = jumpHeld; gi.touchCrouchHeld = crouchHeld; gi.touchActionHeld = actionHeld; }
         }
 
         void Press(string id)

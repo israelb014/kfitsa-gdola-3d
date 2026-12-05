@@ -14,8 +14,8 @@ namespace Kfitsa3D
     /// Every step is idempotent, so the whole project can be regenerated from the downloaded assets.
     public static partial class EditorTools
     {
-        public const string Version = "0.1.0";
-        public const int AndroidCode = 1;
+        public const string Version = "0.2.0";
+        public const int AndroidCode = 2;
         static void Log(string s) => Debug.Log("STEP " + s);
         static void Warn(string s) => Debug.LogWarning("WARN3D " + s);
 
@@ -242,7 +242,14 @@ namespace Kfitsa3D
             var game = Profile("Assets/Settings/GameVolume.asset"); Common(game, .15f, 14f);
             var menu = Profile("Assets/Settings/MenuVolume.asset"); Common(menu, .2f, 16f);
             var dof = Add<DepthOfField>(menu); dof.mode.Override(DepthOfFieldMode.Bokeh); dof.focusDistance.Override(5.2f); dof.focalLength.Override(80f); dof.aperture.Override(4.5f);
-            EditorUtility.SetDirty(game); EditorUtility.SetDirty(menu);
+            // the magic moment: purple-turquoise grading and stronger glow, blended in by MagicDirector
+            var magic = Profile("Assets/Settings/MagicVolume.asset");
+            var mb = Add<Bloom>(magic); mb.intensity.Override(1.3f); mb.threshold.Override(.9f); mb.scatter.Override(.7f); mb.tint.Override(new Color(.85f, .75f, 1f));
+            var mc = Add<ColorAdjustments>(magic); mc.colorFilter.Override(new Color(1f, .86f, 1.06f)); mc.saturation.Override(24f); mc.hueShift.Override(0f); mc.contrast.Override(14f);
+            var mw = Add<WhiteBalance>(magic); mw.temperature.Override(-6f); mw.tint.Override(40f);
+            var mv = Add<Vignette>(magic); mv.intensity.Override(.3f); mv.color.Override(new Color(.25f, .05f, .4f)); mv.smoothness.Override(.5f);
+            var ms = Add<ShadowsMidtonesHighlights>(magic); ms.shadows.Override(new Vector4(.8f, 1.02f, 1.08f, 0)); ms.highlights.Override(new Vector4(1.12f, .96f, 1.1f, 0));
+            EditorUtility.SetDirty(game); EditorUtility.SetDirty(menu); EditorUtility.SetDirty(magic);
             AssetDatabase.SaveAssets();
         }
 
@@ -279,116 +286,59 @@ namespace Kfitsa3D
         }
 
         // ------------------------------------------------------------------ models
-        static readonly Dictionary<string, string> UAL1 = new Dictionary<string, string>
-        {
-            ["Hips"] = "DEF-hips", ["Spine"] = "DEF-spine.001", ["Chest"] = "DEF-spine.002", ["UpperChest"] = "DEF-spine.003", ["Neck"] = "DEF-neck", ["Head"] = "DEF-head",
-            ["LeftShoulder"] = "DEF-shoulder.L", ["LeftUpperArm"] = "DEF-upper_arm.L", ["LeftLowerArm"] = "DEF-forearm.L", ["LeftHand"] = "DEF-hand.L",
-            ["RightShoulder"] = "DEF-shoulder.R", ["RightUpperArm"] = "DEF-upper_arm.R", ["RightLowerArm"] = "DEF-forearm.R", ["RightHand"] = "DEF-hand.R",
-            ["LeftUpperLeg"] = "DEF-thigh.L", ["LeftLowerLeg"] = "DEF-shin.L", ["LeftFoot"] = "DEF-foot.L", ["LeftToes"] = "DEF-toe.L",
-            ["RightUpperLeg"] = "DEF-thigh.R", ["RightLowerLeg"] = "DEF-shin.R", ["RightFoot"] = "DEF-foot.R", ["RightToes"] = "DEF-toe.R",
-        };
-        static readonly Dictionary<string, string> UAL2 = new Dictionary<string, string>
-        {
-            ["Hips"] = "pelvis", ["Spine"] = "spine_01", ["Chest"] = "spine_02", ["UpperChest"] = "spine_03", ["Neck"] = "neck_01", ["Head"] = "Head",
-            ["LeftShoulder"] = "clavicle_l", ["LeftUpperArm"] = "upperarm_l", ["LeftLowerArm"] = "lowerarm_l", ["LeftHand"] = "hand_l",
-            ["RightShoulder"] = "clavicle_r", ["RightUpperArm"] = "upperarm_r", ["RightLowerArm"] = "lowerarm_r", ["RightHand"] = "hand_r",
-            ["LeftUpperLeg"] = "thigh_l", ["LeftLowerLeg"] = "calf_l", ["LeftFoot"] = "foot_l", ["LeftToes"] = "ball_l",
-            ["RightUpperLeg"] = "thigh_r", ["RightLowerLeg"] = "calf_r", ["RightFoot"] = "foot_r", ["RightToes"] = "ball_r",
-        };
-
-        static void AddFingers(Dictionary<string, string> m, bool ual2)
-        {
-            string[] fingers = { "Thumb", "Index", "Middle", "Ring", "Little" };
-            string[] u1 = { "thumb", "f_index", "f_middle", "f_ring", "f_pinky" };
-            string[] u2 = { "thumb", "index", "middle", "ring", "pinky" };
-            string[] seg = { "Proximal", "Intermediate", "Distal" };
-            foreach (var side in new[] { "Left", "Right" })
-                for (int f = 0; f < 5; f++)
-                    for (int s = 0; s < 3; s++)
-                        m[$"{side} {fingers[f]} {seg[s]}"] = ual2 ? $"{u2[f]}_0{s + 1}_{(side == "Left" ? "l" : "r")}" : $"DEF-{u1[f]}.0{s + 1}.{(side == "Left" ? "L" : "R")}";
-        }
-
         public static void ModelImportStep()
         {
-            AddFingers(UAL1, false); AddFingers(UAL2, true);
             foreach (var path in Models("Assets/Art"))
             {
                 var imp = (ModelImporter)AssetImporter.GetAtPath(path);
                 bool changed = false;
                 void Set<T>(System.Func<T> get, System.Action<T> set, T v) { if (!EqualityComparer<T>.Default.Equals(get(), v)) { set(v); changed = true; } }
+                bool chars = path.Contains("/Chars/");
+                bool rigged = chars && CharClips.ContainsKey(Path.GetFileNameWithoutExtension(path));
                 Set(() => imp.importTangents, v => imp.importTangents = v, ModelImporterTangents.None);
                 Set(() => imp.importCameras, v => imp.importCameras = v, false);
                 Set(() => imp.importLights, v => imp.importLights = v, false);
-                Set(() => imp.isReadable, v => imp.isReadable = v, false);
+                Set(() => imp.isReadable, v => imp.isReadable = v, path.Contains("/Nature/"));   // decoration is static-batched at runtime
                 Set(() => imp.meshCompression, v => imp.meshCompression = v, ModelImporterMeshCompression.Off);
-                bool kit = path.Contains("/Kit/");
                 Set(() => imp.addCollider, v => imp.addCollider = v, false);
-                bool anim = path.Contains("/Anim/") || path.Contains("/Monsters/");
-                Set(() => imp.importAnimation, v => imp.importAnimation = v, anim);
-                if (!path.Contains("/Hero/") && !path.Contains("/Anim/") && !path.Contains("/Monsters/"))
-                    Set(() => imp.animationType, v => imp.animationType = v, ModelImporterAnimationType.None);
-                if (path.Contains("/Monsters/")) Set(() => imp.animationType, v => imp.animationType = v, ModelImporterAnimationType.Generic);
+                Set(() => imp.importAnimation, v => imp.importAnimation = v, rigged);
+                Set(() => imp.animationType, v => imp.animationType = v, rigged ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None);
+                if (chars) Set(() => imp.bakeAxisConversion, v => imp.bakeAxisConversion = v, true);
                 if (changed) imp.SaveAndReimport();
+                if (rigged) ConfigureCharClips(path);
             }
-            MakeHumanoid("Assets/Art/Hero/Hero.fbx", UAL1, false);
-            MakeHumanoid("Assets/Art/Anim/UAL1.fbx", UAL1, true);
-            MakeHumanoid("Assets/Art/Anim/UAL2.fbx", UAL2, true);
-            foreach (var m in new[] { "Slime", "Bat", "Dragon" }) ConfigureClips($"Assets/Art/Monsters/{m}.fbx", false);
             Log("model import");
+        }
+
+        /// Takes in each character FBX and whether they loop.
+        static readonly Dictionary<string, string[]> CharClips = new Dictionary<string, string[]>
+        {
+            ["Hero"] = new[] { "Idle", "Run", "Fall", "Skid", "Crouch", "Win" },
+            ["Slime"] = new[] { "Walk" }, ["SpikeSlime"] = new[] { "Walk" }, ["Snail"] = new[] { "Walk" }, ["Fly"] = new[] { "Fly" }, ["Frog"] = new[] { "Idle" },
+        };
+
+        static void ConfigureCharClips(string path)
+        {
+            var imp = (ModelImporter)AssetImporter.GetAtPath(path);
+            var loops = CharClips[Path.GetFileNameWithoutExtension(path)];
+            var clips = imp.defaultClipAnimations;
+            bool changed = imp.clipAnimations.Length != clips.Length;
+            foreach (var c in clips)
+            {
+                string n = c.name.Contains("|") ? c.name.Substring(c.name.LastIndexOf('|') + 1) : c.name;
+                c.name = n; c.loopTime = System.Array.IndexOf(loops, n) >= 0;
+            }
+            if (changed || imp.clipAnimations.Zip(clips, (x, y) => x.name != y.name || x.loopTime != y.loopTime).Any(d => d))
+            {
+                imp.clipAnimations = clips;
+                imp.SaveAndReimport();
+            }
         }
 
         static IEnumerable<string> Models(string root) => Directory.GetFiles(root, "*.fbx", SearchOption.AllDirectories).Select(p => p.Replace('\\', '/'));
 
-        static void MakeHumanoid(string path, Dictionary<string, string> map, bool clips)
-        {
-            var imp = (ModelImporter)AssetImporter.GetAtPath(path);
-            if (imp == null) { Warn("missing " + path); return; }
-            var go = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-            var all = go.GetComponentsInChildren<Transform>(true);
-            var names = new HashSet<string>(all.Select(t => t.name));
-            var human = new List<HumanBone>();
-            foreach (var kv in map)
-            {
-                if (!names.Contains(kv.Value)) continue;
-                var hb = new HumanBone { humanName = kv.Key, boneName = kv.Value }; hb.limit.useDefaultValues = true; human.Add(hb);
-            }
-            var skel = all.Select(t => new SkeletonBone { name = t.name, position = t.localPosition, rotation = t.localRotation, scale = t.localScale }).ToArray();
-            var hd = imp.humanDescription;
-            hd.human = human.ToArray(); hd.skeleton = skel;
-            hd.upperArmTwist = .5f; hd.lowerArmTwist = .5f; hd.upperLegTwist = .5f; hd.lowerLegTwist = .5f;
-            hd.armStretch = .05f; hd.legStretch = .05f; hd.feetSpacing = 0; hd.hasTranslationDoF = false;
-            imp.animationType = ModelImporterAnimationType.Human;
-            imp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-            imp.humanDescription = hd;
-            imp.importAnimation = clips;
-            imp.SaveAndReimport();
-            if (clips) ConfigureClips(path, true);
-            var avatar = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault();
-            if (!avatar || !avatar.isValid || !avatar.isHuman) Warn("avatar invalid: " + path);
-            else Log("humanoid ok " + Path.GetFileName(path) + " bones=" + human.Count);
-        }
-
-        static void ConfigureClips(string path, bool humanoid)
-        {
-            var imp = (ModelImporter)AssetImporter.GetAtPath(path);
-            var clips = imp.defaultClipAnimations;
-            foreach (var c in clips)
-            {
-                string n = c.name.Contains("|") ? c.name.Substring(c.name.LastIndexOf('|') + 1) : c.name;
-                c.name = n;
-                bool loop = n.Contains("Loop") || n.Contains("Idle") || n.Contains("Walk") || n.Contains("Flying") || n == "Sword_Idle";
-                c.loopTime = loop; c.loopPose = loop && humanoid;
-                c.lockRootRotation = true; c.keepOriginalOrientation = true;
-                bool rm = n.EndsWith("_RM");
-                c.lockRootHeightY = !rm; c.keepOriginalPositionY = true;
-                c.lockRootPositionXZ = !rm; c.keepOriginalPositionXZ = true;
-            }
-            imp.clipAnimations = clips;
-            imp.SaveAndReimport();
-        }
-
         // ------------------------------------------------------------------ materials
-        static Shader Toon => Shader.Find("Kfitsa3D/Toon");
+        static Shader Toon => Shader.Find("Kfitsa3D/Soft");   // soft wrapped lighting with a warm rim, no outlines
 
         static Material ToonMat(string path, Color color, Texture tex = null)
         {
@@ -437,50 +387,7 @@ namespace Kfitsa3D
                 if (n.Contains("rock") || n.Contains("pebble")) m.SetColor("_ShadeColor", new Color(.6f, .64f, .82f));
                 return m;
             });
-            // hero
-            RemapAll("Assets/Art/Hero", (name, col, tex) =>
-            {
-                var m = ToonMat($"Assets/Materials/Hero/{name}.mat", HeroColor(name, col));
-                m.SetFloat("_OutlineWidth", name.Contains("Eye") || name.Contains("Pupil") || name.Contains("Mouth") || name.Contains("Brow") ? 0 : .0065f);
-                if (name.Contains("Eye") || name.Contains("Pupil") || name.Contains("Mouth") || name.Contains("Brow")) m.SetShaderPassEnabled("SRPDefaultUnlit", false);
-                m.SetColor("_OutlineColor", new Color(.26f, .29f, .37f));
-                m.SetFloat("_RimStrength", .45f); m.SetFloat("_NearFade", .45f);
-                if (name.Contains("Hair")) { m.SetFloat("_SpecStrength", .12f); m.SetFloat("_SpecSize", .04f); }
-                if (name.Contains("Pupil")) { m.SetFloat("_SpecStrength", .8f); m.SetFloat("_SpecSize", .04f); }
-                return m;
-            });
-            // monsters: keep their colours, a bit brighter
-            foreach (var mon in new[] { "Slime", "Bat", "Dragon" })
-                RemapAll("Assets/Art/Monsters", (name, col, tex) =>
-                {
-                    var m = ToonMat($"Assets/Materials/Monsters/{mon}_{name}.mat", Color.Lerp(col, Color.white, .08f), tex);
-                    m.SetFloat("_OutlineWidth", .006f); m.SetFloat("_RimStrength", .5f);
-                    if (name.ToLowerInvariant().Contains("eye")) { m.SetFloat("_SpecStrength", .8f); m.SetFloat("_SpecSize", .05f); }
-                    return m;
-                }, $"Assets/Art/Monsters/{mon}.fbx");
-
-            // special materials
-            var gold = ToonMat("Assets/Resources/Materials/StarGold.mat", new Color(1f, .8f, .18f));
-            gold.SetColor("_ShadeColor", new Color(1f, .62f, .3f)); gold.SetFloat("_SpecStrength", .9f); gold.SetFloat("_SpecSize", .16f);
-            gold.SetFloat("_RimStrength", 1.1f); gold.SetColor("_RimColor", new Color(1, .95f, .7f)); gold.SetColor("_Emission", new Color(.35f, .25f, .02f));
-            gold.SetColor("_OutlineColor", new Color(.55f, .32f, .05f)); gold.SetFloat("_OutlineWidth", .008f);
-            var ghost = ToonMat("Assets/Resources/Materials/StarGhost.mat", new Color(.55f, .75f, 1f));
-            ghost.SetColor("_Emission", new Color(.1f, .2f, .45f)); ghost.SetFloat("_RimStrength", 1.2f);
-            var coin = ToonMat("Assets/Materials/CoinGold.mat", new Color(1f, .78f, .15f));
-            coin.SetColor("_ShadeColor", new Color(1f, .6f, .25f)); coin.SetFloat("_SpecStrength", 1f); coin.SetFloat("_SpecSize", .2f); coin.SetFloat("_RimStrength", .9f);
-            coin.SetColor("_Emission", new Color(.25f, .16f, 0)); coin.SetColor("_OutlineColor", new Color(.5f, .3f, .05f));
-            var fire = ToonMat("Assets/Materials/Fireball.mat", new Color(1f, .5f, .1f)); fire.SetColor("_Emission", new Color(1.6f, .7f, .1f));
-            var barrier = ToonMat("Assets/Materials/Barrier.mat", new Color(.95f, .45f, .35f)); barrier.SetColor("_Emission", new Color(.2f, .05f, .05f));
-            var ground = ToonMat("Assets/Materials/Ground.mat", new Color(.45f, .78f, .35f));
-            var dirt = ToonMat("Assets/Materials/Dirt.mat", new Color(.78f, .55f, .35f));
-            var portal = ToonMat("Assets/Materials/Portal.mat", new Color(.4f, .8f, 1f)); portal.SetColor("_Emission", new Color(.3f, .7f, 1.2f)); portal.SetShaderPassEnabled("SRPDefaultUnlit", false);
-
-            var water = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Water.mat");
-            if (!water) { water = new Material(Shader.Find("Kfitsa3D/ToonWater")); AssetDatabase.CreateAsset(water, "Assets/Materials/Water.mat"); }
-            water.shader = Shader.Find("Kfitsa3D/ToonWater");
-            var sky = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Sky.mat");
-            if (!sky) { sky = new Material(Shader.Find("Kfitsa3D/ToonSky")); AssetDatabase.CreateAsset(sky, "Assets/Materials/Sky.mat"); }
-            sky.shader = Shader.Find("Kfitsa3D/ToonSky");
+            SideMaterials();
 
             // particle materials (Resources/FX)
             var pu = Shader.Find("Universal Render Pipeline/Particles/Unlit");
@@ -508,17 +415,6 @@ namespace Kfitsa3D
             P("Leaf", "dirt_01", false); P("Trail", "trace_02", true);
             AssetDatabase.SaveAssets();
             Log("materials");
-        }
-
-        static Color HeroColor(string name, Color fallback)
-        {
-            Color Hex(string h) { ColorUtility.TryParseHtmlString("#" + h, out var c); return c; }
-            return name switch
-            {
-                "Hero_Skin" => Hex("ffe0b1"), "Hero_Shirt" => Hex("2ecc71"), "Hero_Pants" => Hex("3499dd"), "Hero_Belt" => Hex("a5703f"),
-                "Hero_Shoes" => Hex("b9834d"), "Hero_Sole" => Hex("6c584a"), "Hero_Hair" => Hex("c48a51"), "Hero_EyeWhite" => Hex("ffffff"),
-                "Hero_Pupil" => Hex("3a2e26"), "Hero_Mouth" => Hex("7a3434"), "Hero_Brow" => Hex("9a6a3c"), _ => fallback
-            };
         }
 
         /// Replace the materials embedded in every model under a folder with our toon materials (by source name).

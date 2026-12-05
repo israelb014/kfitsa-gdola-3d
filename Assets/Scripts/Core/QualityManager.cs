@@ -46,16 +46,13 @@ namespace Kfitsa3D
 
         public static event System.Action<int> Changed;
 
-        /// Per-camera cost knobs: post-processing off on Low, shorter draw distance for small decoration.
+        /// Per-camera cost knobs: post-processing off on Low.
         public static void ApplyCamera(Camera cam)
         {
             if (!cam) return;
             int level = QualitySettings.GetQualityLevel();
             var data = cam.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
             if (data) data.renderPostProcessing = level != Low;
-            var d = new float[32];
-            d[Layers.Deco] = level == Low ? 28f : level == Medium ? 50f : 90f;
-            cam.layerCullDistances = d; cam.layerCullSpherical = true;
         }
     }
 }

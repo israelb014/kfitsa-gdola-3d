@@ -14,7 +14,7 @@ namespace Kfitsa3D
         public static string PendingCheckpoint;          // checkpoint id to spawn at after a scene load
         public static bool AutoTest => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-autotest") >= 0;
 
-        public const string MenuScene = "Menu", HubScene = "Hub", LevelScene = "Level1";
+        public const string MenuScene = "Title", MapScene = "Map", LevelScene = "Level";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
@@ -36,7 +36,7 @@ namespace Kfitsa3D
             AudioManager.Create();
             UIRoot.Create();
             UpdateChecker.Create();
-            Kfitsa3D.AutoTest.Create();
+            Side.SideAutoTest.Create();
             SceneManager.sceneLoaded += (s, m) => { Paused = false; Time.timeScale = 1; Busy = false; QualityManager.ApplyCamera(Camera.main); };
         }
 
@@ -50,9 +50,8 @@ namespace Kfitsa3D
             Paused = p;
             Time.timeScale = p ? 0 : 1;
             AudioListener.pause = false;
-            if (!Application.isMobilePlatform)
-                Cursor.lockState = p || SceneManager.GetActiveScene().name == MenuScene ? CursorLockMode.None : CursorLockMode.Locked;
-            Cursor.visible = Cursor.lockState != CursorLockMode.Locked;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = p || SceneManager.GetActiveScene().name != LevelScene;
         }
 
         public static void Load(string scene, string checkpoint = null)
@@ -66,7 +65,7 @@ namespace Kfitsa3D
             Busy = true;
             yield return UIRoot.I.Fade(1, .35f);
             PendingCheckpoint = checkpoint;
-            if (scene != MenuScene) { Save.scene = scene; Save.checkpoint = checkpoint ?? ""; Save.started = true; Save.Write(); }
+            if (scene != MenuScene) { Save.scene = scene; Save.started = true; Save.Write(); }
             float t0 = Time.realtimeSinceStartup;
             var op = SceneManager.LoadSceneAsync(scene);
             while (!op.isDone) yield return null;

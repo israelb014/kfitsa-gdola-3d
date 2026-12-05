@@ -1,0 +1,25 @@
+@magic 165 11
+@wpath 167 11 3
+@wpath 171.5 12 3
+@wpath 176 12.5 3
+@wstar 180 13
+@idea springs
+@needs springs
+@easyflag 60 2
+@easyflag 152 2
+@room coins 30
+                                                                                                                                                                                                     ggggggggggggggggg
+                                                                                                                                                       s                                             ggggggggggggggggg
+                                                                                                                                                      ###                                            g               g
+                                              ooooooo                          ooo                                                      y                        ooooo                               g               g
+                              o  oooooo         e                             o   o                                    oooo           ####                       #####                               g     o   o   o g
+                              o  ######    ################                  o     o                                   ##n#                                                                          g     o   o   o g
+                              o            ################                                                                                                #T##                               ooo    g     o   o   o g
+                              o            ################                                                                                                                                   ###    g     o   o   o g
+                              o            ################                                                                                                                                          g     o   o   o g
+             ?  !  ?          o            ################                                         b!b                                                                           ooooooo            g               g
+                                           ################                                                                                                                                          g         s     g
+                                           #######     QQQQ                                                                                                                                          g               g
+      >  S ,            e     T      %   T ####### soooQQQQ  ,    n         T       T       , C           e  e  D    T          T             T                   T       j  e             G     %   g E   T   T   T g
+#######################################################################    ###     ###     ################################    ###           ###     ################################################ggggggggggggggggg
+#######################################################################    ###     ###     ################################    ###           ###     ################################################Rgggggggggggggggg

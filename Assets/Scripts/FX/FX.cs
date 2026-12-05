@@ -159,7 +159,7 @@ namespace Kfitsa3D
         public static void Sparks(Vector3 p, Color c, int n = 12) => Emit("Sparks", p, n, c);
         public static void Twinkle(Vector3 p, Color c, int n = 8) => Emit("Twinkle", p, n, c);
         public static void CoinSparkle(Vector3 p) { Emit("Twinkle", p, 7, new Color(1, .9f, .35f)); Emit("Glow", p, 1, new Color(1, .85f, .3f, .7f), .4f); }
-        public static void StarBurst(Vector3 p) { Emit("Twinkle", p, 40, new Color(1, .92f, .4f), 1.8f); Emit("Confetti", p, 60, Color.white); Emit("Glow", p, 1, new Color(1, .9f, .5f, .9f), 1.5f); Ring(p, 6, new Color(1, .95f, .6f)); }
+        public static void StarBurst(Vector3 p) { Emit("Twinkle", p, 40, new Color(1, .92f, .4f), 1.8f); Emit("Confetti", p, 60, Color.white); Emit("Glow", p, 1, new Color(1, .9f, .5f, .45f), .55f); Ring(p, 3, new Color(1, .95f, .6f)); }
         public static void Confetti(Vector3 p, int n = 50) => Emit("Confetti", p, n, Color.white);
         public static void Splash(Vector3 p, float strength) { Emit("Splash", p, Mathf.RoundToInt(10 + strength * 1.5f), Color.white); Ring(p, 2.5f, new Color(.9f, .97f, 1)); }
         public static void Poof(Vector3 p, Color c) { Emit("Poof", p, 12, c); Emit("Sparks", p, 8, new Color(1, .95f, .7f)); }

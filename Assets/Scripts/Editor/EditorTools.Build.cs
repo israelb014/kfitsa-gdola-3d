@@ -58,7 +58,7 @@ namespace Kfitsa3D
     public static partial class EditorTools
     {
         /// Regenerate materials, animators, prefabs and scenes (no reimport of models).
-        public static void Content() { TagsAndLayers(); MaterialsStep(); AnimationStep(); PrefabStep(); SceneStep(); AssetDatabase.SaveAssets(); Log("CONTENT OK"); }
+        public static void Content() { TagsAndLayers(); BuildVolumes(); MaterialsStep(); AnimationStep(); PrefabStep(); SceneStep(); AssetDatabase.SaveAssets(); Log("CONTENT OK"); }
         public static void ContentLinux() { Content(); BuildLinux(); }
     }
 }

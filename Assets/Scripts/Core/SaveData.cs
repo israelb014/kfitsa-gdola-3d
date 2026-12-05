@@ -14,19 +14,23 @@ namespace Kfitsa3D
         public bool invertX, invertY;
         public bool vibration = true;
         public bool touchAlways;             // keep touch buttons visible even with a controller
+        public int juice;                    // 0 full effects, 1 reduced (less shake, no hit-stop, fewer particles)
         public string skippedVersion = "";
     }
 
     [Serializable]
     public class SaveData
     {
-        public int version = 1;
+        public int version = 2;
         public bool started;                 // a game exists to continue
         public int coins;                    // coins held right now
         public int totalCoins;               // collected over all time (stats)
         public List<string> stars = new List<string>();    // ids of collected big stars
         public List<string> flags = new List<string>();    // secrets found, cutscenes seen, coin ids taken
-        public string scene = "Hub";
+        public string scene = "Map";
+        public int lives = 5;                // v0.2: the side-scrolling game
+        public int mapAt;                    // world map stop the hero stands on
+        public List<string> cleared = new List<string>();     // level files finished
         public string checkpoint = "";       // checkpoint id inside 'scene'
         public float playTime;
         public Settings settings = new Settings();
@@ -47,7 +51,8 @@ namespace Kfitsa3D
                 if (File.Exists(p))
                 {
                     var d = JsonUtility.FromJson<SaveData>(File.ReadAllText(p));
-                    if (d != null) { d.settings ??= new Settings(); return d; }
+                    if (d != null && d.version >= 2) { d.settings ??= new Settings(); return d; }
+                    if (d != null) return new SaveData { settings = d.settings ?? new Settings() };   // v0.1 open-world progress doesn't carry over
                 }
             }
             catch (Exception e) { Debug.LogWarning("Save load failed: " + e.Message); }

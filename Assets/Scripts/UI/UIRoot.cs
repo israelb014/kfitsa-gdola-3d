@@ -15,7 +15,6 @@ namespace Kfitsa3D
         public static UIRoot I { get; private set; }
         public Canvas Canvas { get; private set; }
         public RectTransform Root { get; private set; }
-        public Hud Hud { get; private set; }
         public Menus Menus { get; private set; }
         public TouchControls Touch { get; private set; }
         Image fader; CanvasGroup faderGroup;
@@ -41,7 +40,6 @@ namespace Kfitsa3D
             Root = (RectTransform)transform;
 
             Touch = UIB.Child<TouchControls>(Root, "Touch"); UIB.Stretch(Touch.gameObject);
-            Hud = UIB.Child<Hud>(Root, "HUD"); UIB.Stretch(Hud.gameObject);
             Menus = UIB.Child<Menus>(Root, "Menus"); UIB.Stretch(Menus.gameObject);
 
             var f = new GameObject("Fader", typeof(RectTransform)); f.transform.SetParent(Root, false); UIB.Stretch(f);
@@ -54,11 +52,10 @@ namespace Kfitsa3D
 
         void OnScene(string scene)
         {
-            bool menu = scene == Game.MenuScene;
-            Hud.gameObject.SetActive(!menu);
-            Menus.OnScene(menu);
+            bool menu = scene != Game.LevelScene;
+            Menus.OnScene(scene == Game.MenuScene);
             Touch.SetGameplay(!menu);
-            if (!Application.isMobilePlatform) { Cursor.lockState = menu ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = menu; }
+            Cursor.lockState = CursorLockMode.None; Cursor.visible = menu;
         }
 
         public IEnumerator Fade(float to, float time)

@@ -1,0 +1,99 @@
+@magic 18 58
+@wpath 21 60 3
+@wpath 25 62.5 3
+@wpath 29 65 3
+@wpath 25 67.5 3
+@wpath 29 70 3
+@wstar 31 72
+@idea climb
+@needs crumble
+@plat 32.5 31 0 3 6 0 3
+@plat 18.5 36 3 0 6 0 3
+@easyflag 28 27
+@easyflag 15 58
+@plat 12.5 66 0 2.5 6 0 3
+@room hidden 0
+                                    g
+                                    g
+                                    g
+                                    g
+                                    g
+                                    g
+                                    g
+                                    g
+                                    g
+          uuuu               ##|#G#,g
+                                    g
+                      uuuuu         g
+                                    g
+                  T                 g
+                ####                g
+                                    g
+                                    g
+ s                                  g
+###                                 g
+                                    g
+     uuu                            g
+                                    g
+                                    g
+         uuu                        g
+                                    g
+                e                   g
+              #####                 g
+                                    g
+                     uuu            g
+                                    g
+                                    g
+                         uuu        g
+                                    g
+                                    g
+                             uuu    g
+                                    g
+                  +                 g
+                       b!b       uuug
+                                    g
+                                    g
+      ######,#C###############p#####g
+                                    g
+ D                                  g
+####                                g
+                                    g
+                                    g
+       ##n###                       g
+                                    g
+                                    g
+                        ooooo       g
+                        #####       g
+                                    g
+                                    g
+                                    g
+    b!b                             g
+                                    g
+                                    g
+   #################e#########,#####g
+                                    g
+                                    g
+   ######                           g
+                                    g
+                                    g
+           #####                    g
+                                    g
+                                    g
+                  #####        #####g
+                              Q     g
+                              Qooos g
+######n#################    ####%###gggggggggggggggggggggg
+                                    gggggggggggggggggggggg
+                         oo         g            ggggggggg
+                               #####g            ggggggggg
+                                    g      uuu   Q       g
+                                    g            Q       g
+ ooo                    ######      g            Qooooos g
+ ###                                g          uuggggggggg
+                                    g            ggggggggg
+        !  ?    ######              g            ggggggggg
+                                    g      uuu   ggggggggg
+                                    g            ggggggggg
+         , S  e                     g E          ggggggggg
+####################################gggggggggggggggggggggg
+####################################Rggggggggggggggggggggg
