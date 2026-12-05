@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6345dec199dced075af50aed6d85cd9c, type: 3}
+  m_Name: MoveTuning
+  m_EditorClassIdentifier: Assembly-CSharp::Kfitsa3D.MoveTuning
+  walkSpeed: 3.5
+  runSpeed: 9.5
+  groundAccel: 34
+  groundDecel: 42
+  turnRateFast: 640
+  turnRateSlow: 1800
+  crouchSpeed: 2.8
+  skidMinSpeed: 6
+  skidAngle: 125
+  skidDecel: 48
+  skidMaxTime: 0.32
+  gravityUp: 40
+  gravityDown: 58
+  jumpCutMultiplier: 2.7
+  maxFallSpeed: 34
+  airAccel: 24
+  airDrag: 3
+  airTurnRate: 540
+  jump1: 13
+  jump2: 15.6
+  jump3: 19.6
+  jumpSpeedBonus: 0.08
+  comboWindow: 0.24
+  tripleMinSpeed: 5
+  coyoteTime: 0.12
+  jumpBuffer: 0.15
+  longJumpForward: 17.5
+  longJumpUp: 9.6
+  longJumpGravity: 0.72
+  longJumpMinSpeed: 4.5
+  backflipUp: 20.5
+  backflipBack: 3.8
+  sideFlipUp: 18.8
+  sideFlipSide: 5.5
+  wallSlideSpeed: 4.2
+  wallStickTime: 0.14
+  wallJumpUp: 15
+  wallJumpOut: 8.8
+  wallJumpLock: 0.2
+  poundHang: 0.3
+  poundSpeed: 36
+  poundLandStun: 0.28
+  poundJumpUp: 19.2
+  diveForward: 15
+  diveUp: 6.5
+  diveGravity: 0.9
+  bellySlideFriction: 13
+  rollSpeed: 13.5
+  rollTime: 0.45
+  rollJumpUp: 11.5
+  rollJumpKeep: 1.05
+  ledgeMinHeight: 0.95
+  ledgeMaxHeight: 1.85
+  ledgeHangDrop: 1.5
+  ledgeClimbTime: 0.55
+  ledgeRegrabDelay: 0.35
+  slideSlopeAngle: 44
+  slideAccel: 26
+  slideMaxSpeed: 17
+  stepHeight: 0.42
+  groundSnap: 0.45
+  swimSpeed: 5
+  swimJumpUp: 13
+  buoyancy: 18
+  hurtKnockback: 7
+  hurtUp: 8
+  hurtTime: 0.5
+  invulnTime: 1.6
+  stompBounce: 13
+  stompBounceHeld: 17.5
+  springUp: 26

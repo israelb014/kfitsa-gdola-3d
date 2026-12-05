@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קפיצה גדולה 3D</title>
+<meta name="description" content="פלטפורמר תלת-ממדי בעברית עם צוקי ציקי: עולם פתוח לקפוץ בו, חמישה כוכבים גדולים ודרקון. משחקים בדפדפן או מורידים ל־Android, Linux ו־Windows.">
+<style>
+@font-face{font-family:Rubik;src:url(Rubik.ttf) format("truetype");font-weight:300 900;font-display:swap}
+:root{--sky:#bfe3f7;--ink:#17324a;--muted:#47637a;--grass:#1f9d5b;--grass-dark:#14764a;--brick:#c8562d;--brick-dark:#9c3f1e;--gold:#f5b716;--gold-dark:#c48a06;--code:#14283a}
+*{box-sizing:border-box}
+html{background:var(--sky)}
+body{margin:0;font-family:Rubik,system-ui,sans-serif;color:var(--ink);line-height:1.6}
+main{max-width:980px;margin:0 auto;padding:48px 16px 32px}
+h1{font-size:clamp(44px,10vw,76px);line-height:1.1;margin:0;font-weight:800}
+h1 .d3{color:var(--gold);text-shadow:0 3px 0 var(--gold-dark)}
+.tag{display:inline-block;margin-top:10px;padding:2px 12px;border-radius:999px;background:#fff;color:var(--muted);font-size:15px}
+.lead{font-size:20px;margin:12px 0 32px;color:var(--muted)}
+.play{display:block;margin:0 0 24px;padding:22px 20px;border-radius:14px;color:#3b2a00;background:var(--gold);box-shadow:0 6px 0 var(--gold-dark);text-decoration:none;text-align:center;font-weight:800;font-size:28px;line-height:1.3}
+.play small{display:block;font-weight:400;font-size:16px}
+.play:hover{filter:brightness(1.05)}
+.play:active{transform:translateY(3px);box-shadow:0 3px 0 var(--gold-dark)}
+.downloads{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:40px}
+.btn{display:block;padding:16px 20px;border-radius:12px;color:#fff;text-decoration:none;text-align:center;font-weight:700;font-size:20px;line-height:1.35;box-shadow:0 5px 0 var(--grass-dark);background:var(--grass)}
+.btn.win{background:var(--brick);box-shadow:0 5px 0 var(--brick-dark)}
+.btn.phone{background:#2b6cb0;box-shadow:0 5px 0 #1f4f85}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--grass-dark)}
+.btn.win:active{box-shadow:0 2px 0 var(--brick-dark)}
+.btn.phone:active{box-shadow:0 2px 0 #1f4f85}
+.btn:focus-visible,.play:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn span{display:block}
+.btn small{display:block;font-weight:400;font-size:15px}
+.note{margin:12px 0 0;font-size:15px;color:var(--muted);text-align:center}
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:40px}
+.shots img{display:block;width:100%;height:auto;border-radius:10px;background:#9cc9e6}
+ol,ul{margin:0 0 40px;padding-inline-start:24px}
+li{margin-bottom:6px}
+table{width:100%;border-collapse:collapse;margin:0 0 40px;background:#fff;border-radius:10px;overflow:hidden;font-size:16px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid #e3eef6;vertical-align:top}
+th{background:#e8f4fb}
+.eyebrow{margin:0;font-weight:700;color:var(--grass-dark);text-align:right}
+h2{margin:0 0 12px;font-size:28px}
+pre{margin:0 0 40px;padding:16px;background:var(--code);color:#eaf4fb;border-radius:10px;overflow-x:auto;font:15px/1.7 ui-monospace,Consolas,monospace;direction:ltr;text-align:left}
+footer{margin-top:40px;font-size:15px;color:var(--muted)}
+footer a{color:inherit}
+@media(max-width:640px){.shots{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>קפיצה גדולה <span class="d3" dir="ltr">3D</span></h1>
+<span class="tag">גרסת ניסיון <span dir="ltr">0.1.0</span>: מרכז ושלב אחד</span>
+<p class="lead">צוקי ציקי, הגיבור של <a href="https://israelb014.github.io/kfitsa-gdola/">קפיצה גדולה</a>, יוצא לעולם תלת-ממדי. רצים, קופצים קפיצה משולשת, קפיצה ארוכה, סלטה לאחור, קפיצה מקיר לקיר, צוללים ונאחזים בקצוות. בשלב הראשון מחכים נהר עם רפסודות זזות, אי נסתר, פיר קירות, אי מרחף וחמישה כוכבים גדולים, ובסוף זירה מול דרקוני הבלבולי. אפשר לשחק עם שלט <span dir="ltr">DualSense</span> או <span dir="ltr">Xbox</span>, מקלדת ועכבר, או מגע בטלפון.</p>
+
+<a class="play" href="play/">▶ משחקים בדפדפן<small>בלי התקנה. עובד הכי טוב במחשב, ב־<span dir="ltr">Chrome</span>, <span dir="ltr">Edge</span> או <span dir="ltr">Firefox</span></small></a>
+
+<section class="downloads" aria-label="הורדה">
+<div>
+<a class="btn phone" href="https://github.com/israelb014/kfitsa-gdola-3d/releases/download/v0.1.0/kfitsa-gdola-3d-0.1.0.apk"><span>הורדה</span><span dir="ltr">Android</span><small>62 מגה-בייט</small></a>
+<p class="note">דורש <span dir="ltr">Android 8</span> ומעלה. עדיין לא נבדק בטלפון אמיתי.</p>
+</div>
+<div>
+<a class="btn" href="https://github.com/israelb014/kfitsa-gdola-3d/releases/download/v0.1.0/kfitsa-gdola-3d-0.1.0-linux.tar.gz"><span>הורדה</span><span dir="ltr">Linux</span><small>64 מגה-בייט</small></a>
+<p class="note">נבדק בהרצה מלאה, 60 פריימים לשנייה.</p>
+</div>
+<div>
+<a class="btn win" href="https://github.com/israelb014/kfitsa-gdola-3d/releases/download/v0.1.0/kfitsa-gdola-3d-0.1.0-windows.zip"><span>הורדה</span><span dir="ltr">Windows</span><small>66 מגה-בייט</small></a>
+<p class="note">הגרסה הזו נבנתה, אבל עדיין לא נבדקה בהרצה.</p>
+</div>
+</section>
+
+<section class="shots" aria-label="תמונות מהמשחק">
+<img src="img/menu.jpg" width="1600" height="900" alt="מסך הפתיחה: צוקי ציקי על אי ירוק ליד התפריט">
+<img src="img/river.jpg" width="1600" height="900" alt="הנהר עם הרפסודות הזזות, מטבעות ועמודי הצוק ברקע">
+<img src="img/star_celebration.jpg" width="1600" height="900" alt="חגיגת כוכב גדול: צוקי ציקי רוקד והכיתוב כוכב גדול" loading="lazy">
+<img src="img/boss_fight.jpg" width="1600" height="900" alt="הזירה: דרקוני הבלבולי יורה כדורי אש" loading="lazy">
+<img src="img/boss_dizzy.jpg" width="1600" height="900" alt="הדרקון מסוחרר על הרצפה, הזמן לקפוץ עליו" loading="lazy">
+<img src="img/shaft.jpg" width="1600" height="900" alt="פיר הקירות: קופצים מקיר לקיר עד הפסגה" loading="lazy">
+<img src="img/floatisle.jpg" width="1600" height="900" alt="האי המרחף עם ארגזים ועטלפים" loading="lazy">
+<img src="img/secret.jpg" width="1600" height="900" alt="האי הנסתר עם מתג הלחיצה" loading="lazy">
+<img src="img/walljump.jpg" width="1600" height="900" alt="קפיצה מקיר לקיר" loading="lazy">
+<img src="img/hub_touch.jpg" width="1600" height="900" alt="המרכז עם השער לשלב, ופקדי המגע של הטלפון" loading="lazy">
+</section>
+
+<section>
+<p class="eyebrow">שליטה</p>
+<h2>הכפתורים</h2>
+<table>
+<tr><th></th><th>שלט</th><th>מקלדת ועכבר</th><th>טלפון</th></tr>
+<tr><td>תנועה</td><td>סטיק שמאלי</td><td><span dir="ltr">WASD</span> או חצים</td><td>ג'ויסטיק צף משמאל</td></tr>
+<tr><td>מצלמה</td><td>סטיק ימני</td><td>עכבר</td><td>גרירה בצד ימין</td></tr>
+<tr><td>קפיצה</td><td><span dir="ltr">✕ / A</span></td><td>רווח</td><td>כפתור ירוק</td></tr>
+<tr><td>אגרוף / צלילה באוויר</td><td><span dir="ltr">□ / X</span></td><td><span dir="ltr">E</span> או לחיצה שמאלית</td><td>כפתור כחול</td></tr>
+<tr><td>כריעה / נחיתה חזקה</td><td><span dir="ltr">R2</span> או <span dir="ltr">L2</span></td><td><span dir="ltr">Shift</span> או לחיצה ימנית</td><td>כפתור כתום</td></tr>
+<tr><td>מצלמה מאחורי הגיבור</td><td><span dir="ltr">L1</span> או <span dir="ltr">R3</span></td><td><span dir="ltr">Q</span> או גלגלת</td><td>כפתור מצלמה</td></tr>
+<tr><td>השהיה</td><td><span dir="ltr">Options</span></td><td><span dir="ltr">Esc</span></td><td>⏸</td></tr>
+</table>
+<ul>
+<li><b>קפיצה משולשת:</b> שלוש קפיצות ברצף תוך כדי ריצה.</li>
+<li><b>קפיצה ארוכה:</b> כורעים תוך כדי ריצה ומיד קופצים.</li>
+<li><b>סלטה לאחור:</b> כורעים במקום וקופצים.</li>
+<li><b>קפיצה צדדית:</b> מסתובבים חזק לכיוון ההפוך וקופצים.</li>
+<li><b>נחיתה חזקה:</b> כורעים באוויר. כך גם לוחצים על מתגים.</li>
+<li><b>צלילה:</b> אגרוף באוויר. <b>קיר:</b> נצמדים לקיר וקופצים שוב.</li>
+</ul>
+</section>
+
+<section>
+<p class="eyebrow" dir="ltr">Android</p>
+<h2>התקנה בטלפון</h2>
+<ol>
+<li>פותחים את הדף הזה בטלפון ולוחצים על כפתור ההורדה.</li>
+<li>כשההורדה מסתיימת, פותחים את הקובץ.</li>
+<li>אם ההתקנה נחסמת, נכנסים להגדרות שהטלפון מציע ומאשרים התקנה ממקור לא ידוע עבור הדפדפן.</li>
+<li>חוזרים אחורה ולוחצים על "התקן".</li>
+<li>אם מופיעה אזהרת אבטחה, בוחרים "פרטים נוספים" ואז "התקן בכל זאת".</li>
+</ol>
+</section>
+
+<section>
+<p class="eyebrow" dir="ltr">Linux</p>
+<h2>הרצה מהטרמינל</h2>
+<pre><code>curl -LO https://github.com/israelb014/kfitsa-gdola-3d/releases/download/v0.1.0/kfitsa-gdola-3d-0.1.0-linux.tar.gz
+tar xzf kfitsa-gdola-3d-0.1.0-linux.tar.gz
+cd kfitsa-gdola-3d-Linux
+./KfitsaGdola3D.x86_64</code></pre>
+</section>
+
+<footer>המשחק בודק לבד אם יצאה גרסה חדשה. · <a href="https://github.com/israelb014/kfitsa-gdola-3d">קוד המקור</a> · <a href="https://github.com/israelb014/kfitsa-gdola-3d/blob/main/CREDITS.md">קרדיטים</a> · <a href="https://israelb014.github.io/kfitsa-gdola/">קפיצה גדולה הדו-ממדי</a></footer>
+</main>
+</body>
+</html>

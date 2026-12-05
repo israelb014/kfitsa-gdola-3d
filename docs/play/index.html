@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>קפיצה גדולה 3D</title>
+  <style>
+    @font-face { font-family: Rubik; src: url("TemplateData/Rubik.ttf"); font-weight: 300 900; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #8fd3ff; font-family: Rubik, sans-serif; }
+    #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #8fd3ff; outline: none; touch-action: none; }
+    #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+              background: linear-gradient(#4a9ff5, #a9dcff 70%, #d6f1ff); color: #23314d; transition: opacity .5s; z-index: 2; }
+    #loader h1 { margin: 0; font-size: clamp(36px, 7vw, 76px); font-weight: 800; color: #fff; text-shadow: 0 4px 0 #2d6fb8, 0 8px 18px rgba(0,0,0,.25); }
+    #loader h1 span { color: #ffd34d; }
+    #bar { width: min(70vw, 460px); height: 22px; border-radius: 12px; background: rgba(255,255,255,.55); overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,.15); }
+    #fill { width: 0%; height: 100%; border-radius: 12px; background: linear-gradient(90deg, #2ecc71, #7be38c); transition: width .2s; }
+    #msg { font-size: 20px; color: #23314d; }
+    #back { position: fixed; top: 12px; left: 12px; z-index: 3; color: #fff; background: rgba(35,49,77,.45); padding: 6px 14px; border-radius: 16px; text-decoration: none; font-size: 15px; }
+    #err { display: none; max-width: 80vw; text-align: center; font-size: 18px; color: #7a1f1f; background: #fff3f3; padding: 12px 18px; border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loader">
+    <h1>קפיצה גדולה <span>3D</span></h1>
+    <div id="bar"><div id="fill"></div></div>
+    <div id="msg">טוען... (בפעם הראשונה זה לוקח קצת זמן)</div>
+    <div id="err"></div>
+  </div>
+  <a id="back" href="../">לדף ההורדות</a>
+  <script src="Build/WebGL.loader.js"></script>
+  <script>
+    var canvas = document.querySelector("#unity-canvas");
+    canvas.addEventListener("click", function () { canvas.focus(); });
+    createUnityInstance(canvas, {
+      arguments: [],
+      dataUrl: "Build/WebGL.data.unityweb",
+      frameworkUrl: "Build/WebGL.framework.js.unityweb",
+      codeUrl: "Build/WebGL.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "Kfitsa",
+      productName: "קפיצה גדולה 3D",
+      productVersion: "0.1.0",
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, /Android|iPhone|iPad/i.test(navigator.userAgent) ? 1.25 : 1.5),
+    }, function (p) {
+      document.getElementById("fill").style.width = Math.round(p * 100) + "%";
+    }).then(function () {
+      var l = document.getElementById("loader"); l.style.opacity = 0; setTimeout(function () { l.remove(); }, 600);
+      canvas.focus();
+    }).catch(function (message) {
+      var e = document.getElementById("err"); e.style.display = "block";
+      e.textContent = "הדפדפן לא הצליח להפעיל את המשחק (צריך WebGL 2). נסו Chrome, Edge או Firefox מעודכנים. פרטים: " + message;
+      document.getElementById("msg").style.display = "none";
+    });
+  </script>
+</body>
+</html>
